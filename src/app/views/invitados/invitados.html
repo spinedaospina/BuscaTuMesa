@@ -1,0 +1,70 @@
+<div class="min-h-screen p-8">
+  <h1 class="text-6xl font-bold text-center mb-8" style="color: #2c1a1a;">Busca tu mesa</h1>
+
+  <div class="max-w-md mx-auto mb-8">
+    <input
+      type="text"
+      placeholder="Busca tu nombre..."
+      (input)="filtro.set($any($event.target).value)"
+      class="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
+    @for (invitado of invitadosFiltrados; track invitado.nombre) {
+      <app-tarjeta-invitado
+        [nombre]="invitado.nombre"
+        [numero_mesa]="invitado.numero_mesa"
+        (verCompaneros)="abrirModal($event)"
+      />
+    }
+  </div>
+</div>
+
+<button (click)="modalAgregarAbierto = true" class="fixed bottom-4 right-4 w-6 h-6 rounded-full opacity-10 hover:opacity-30 transition-opacity" style="background-color: #2c1a1a;"></button>
+
+@if (modalAgregarAbierto) {
+  <div class="fixed inset-0 flex items-center justify-center z-50" style="background-color: rgba(0,0,0,0.5);">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+      <h2 class="text-2xl font-bold mb-6" style="color: #6b1a2a;">Agregar invitado</h2>
+      <div class="space-y-4">
+        <input
+          type="text"
+          placeholder="Nombre"
+          [(ngModel)]="nuevoNombre"
+          class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <input
+          type="number"
+          placeholder="Número de mesa"
+          [(ngModel)]="nuevaMesa"
+          class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button (click)="modalAgregarAbierto = false" class="flex-1 py-2 rounded-lg border border-gray-300 text-gray-600">
+          Cancelar
+        </button>
+        <button (click)="agregarInvitado()" class="flex-1 text-white py-2 rounded-lg" style="background-color: #6b1a2a;">
+          Agregar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mesaSeleccionada !== null) {
+  <div class="fixed inset-0 flex items-center justify-center z-50" style="background-color: rgba(0,0,0,0.5);">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+      <h2 class="text-2xl font-bold mb-4" style="color: #6b1a2a;">Mesa {{ mesaSeleccionada }}</h2>
+      <ul class="space-y-2">
+        @for (companero of companerosDeMesa; track companero.nombre) {
+          <li class="text-gray-700 border-b pb-2">{{ companero.nombre }}</li>
+        }
+      </ul>
+      <button (click)="cerrarModal()" class="mt-6 w-full text-white py-2 rounded-lg" style="background-color: #6b1a2a;">
+        Cerrar
+      </button>
+    </div>
+  </div>
+}
